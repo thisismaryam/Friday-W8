@@ -222,3 +222,4 @@ def chat(body: ChatIn, user=Depends(current_user)):
 #   session cookie with every fetch. Mount the web/ folder AFTER every route above (a mount at "/" catches every path
 #   that reaches it), and only web/, never the repo's top folder: that would hand out .env and .git/config.
 #       app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")
+app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")
