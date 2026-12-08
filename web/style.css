@@ -1,0 +1,166 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    max-width: 42rem;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: clamp(1rem, 4vw, 2rem);
+    color: #172033;
+    background: #f3f6fb;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.5;
+}
+
+h1,
+h2 {
+    line-height: 1.2;
+}
+
+a {
+    color: #1458a6;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #f0a202;
+    outline-offset: 2px;
+}
+
+section {
+    margin-block: 1.25rem;
+    padding: 1rem;
+    border: 1px solid #d5deeb;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+form {
+    display: grid;
+    gap: 0.5rem;
+    margin-block: 1rem;
+}
+
+input,
+button {
+    min-height: 2.75rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #aebbd0;
+    border-radius: 0.4rem;
+    font: inherit;
+}
+
+input {
+    width: 100%;
+    background: #fff;
+}
+
+button {
+    width: fit-content;
+    border-color: #1458a6;
+    color: #fff;
+    background: #1458a6;
+    cursor: pointer;
+}
+
+button:disabled {
+    border-color: #667085;
+    background: #667085;
+    cursor: not-allowed;
+}
+
+form button {
+    justify-self: start;
+}
+
+#chat-box {
+    display: flex;
+    height: min(55vh, 25rem);
+    min-height: 15rem;
+    flex-direction: column;
+    gap: 0.65rem;
+    overflow-y: auto;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid #c8d2e0;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.message {
+    max-width: 85%;
+    overflow-wrap: anywhere;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.75rem;
+    white-space: pre-wrap;
+}
+
+.user {
+    align-self: flex-end;
+    color: #fff;
+    background: #1458a6;
+    text-align: right;
+}
+
+.bot {
+    align-self: flex-start;
+    color: #172033;
+    background: #e8edf5;
+}
+
+.input-area {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+}
+
+#user-input {
+    min-width: 0;
+    flex: 1;
+}
+
+#stop-btn {
+    display: none;
+    border-color: #ad2935;
+    background: #ad2935;
+}
+
+#tasks {
+    padding-left: 1.25rem;
+}
+
+#tasks li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.4rem;
+    border-bottom: 1px solid #e1e7f0;
+    overflow-wrap: anywhere;
+}
+
+#tasks button {
+    min-height: 2.25rem;
+    flex: 0 0 auto;
+    padding: 0.35rem 0.65rem;
+}
+
+#status {
+    min-height: 1.5em;
+}
+
+@media (max-width: 25rem) {
+    .input-area {
+        flex-wrap: wrap;
+    }
+
+    #user-input {
+        flex-basis: 100%;
+    }
+
+    .input-area button {
+        flex: 1;
+    }
+}
