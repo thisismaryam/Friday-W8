@@ -103,7 +103,35 @@ def login(body: LoginIn, response: Response):
     #      response.set_cookie("session", token, httponly=True, secure=True, samesite="lax",
     #                          max_age=auth.SESSION_DAYS * 86400)
     #      and return {"name": user[1]}.
-    raise NotImplementedError("TODO 2 in server/server.py: login should check the password, lock after 5 wrong tries and set the session cookie")
+    now = time.time()
+    failures, until = FAILS.get(body.name, (0, 0))
+    if now < until:
+        seconds = max(1, int(until - now))
+        return JSONResponse({"error": "locked"}, status_code=429, headers={"Retry-After": str(seconds)})
+    if until and now >= until:
+        failures = 0
+
+    db = accounts.open_db()
+    try:
+        user = accounts.find_user(db, body.name)
+    finally:
+        db.close()
+    if user is None or not auth.check_password(body.password, user[2]):
+        failures += 1
+        locked_until = now + LOCK_SECONDS if failures >= MAX_FAILS else 0
+        FAILS[body.name] = (failures, locked_until)
+        return JSONResponse(WRONG, status_code=401)
+
+    FAILS.pop(body.name, None)
+    token = auth.new_token()
+    db = accounts.open_db()
+    try:
+        accounts.add_session(db, token, user[0], auth.SESSION_DAYS)
+    finally:
+        db.close()
+    response.set_cookie("session", token, httponly=True, secure=True, samesite="lax",
+                        max_age=auth.SESSION_DAYS * 86400)
+    return {"name": user[1]}
 
 
 def current_user(request: Request):
