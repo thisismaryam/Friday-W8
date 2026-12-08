@@ -42,6 +42,19 @@ TOOLS = [
     #   and "longitude", both required (in a JSON schema a number is {"type": "number"}). The weather service wants
     #   a point on the map, not a city name, so the description tells the model to work out the place's latitude
     #   and longitude from the city name itself, and when to use the tool (weather, rain, umbrella, temperature).
+    {"type": "function", "function": {
+        "name": "get_weather",
+        "description": "Gets the weather for a place. Use for questions about weather, rain, umbrellas or temperature. "
+                       "Work out the place's latitude and longitude from its city name.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "latitude": {"type": "number"},
+                "longitude": {"type": "number"},
+            },
+            "required": ["latitude", "longitude"],
+        },
+    }},
 ]
 
 
