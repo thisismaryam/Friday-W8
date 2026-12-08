@@ -65,7 +65,8 @@ class ModelUnreachable(Exception):
 def post_json(url, body, key, timeout=20):
     """The real HTTP call (Week 6, deck s2-w6-d4). The tests replace this with a fake model, so they never use the network."""
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
+                                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + key,
+                                          "User-Agent": "friday/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)
