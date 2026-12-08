@@ -19,7 +19,10 @@ def hash_password(password, salt=None):
     #   The lab wrote PBKDF2 out by hand so it could run in the browser. Here Python's own does it:
     #       digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, ROUNDS)
     #   Return salt.hex() + "$" + digest.hex(), exactly the lab's shape.
-    raise NotImplementedError("TODO 1 in server/auth.py: hash_password should return 'salt_hex$hash_hex'")
+    if salt is None:
+        salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, ROUNDS)
+    return salt.hex() + "$" + digest.hex()
 
 
 def check_password(password, stored):
@@ -27,7 +30,10 @@ def check_password(password, stored):
     # TODO 1, second half (deck s2-w8-d4, fill check-pw): split stored at "$", turn the salt back into bytes with
     #   bytes.fromhex(salt_hex), blend the typed password with hash_password(password, salt), and compare the two
     #   strings with hmac.compare_digest, never with ==.
-    raise NotImplementedError("TODO 1 in server/auth.py: check_password should re-hash with the stored salt and compare")
+    salt_hex, _ = stored.split("$", 1)
+    salt = bytes.fromhex(salt_hex)
+    candidate = hash_password(password, salt)
+    return hmac.compare_digest(candidate, stored)
 
 
 def new_token():
