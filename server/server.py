@@ -158,7 +158,14 @@ def logout(request: Request, user=Depends(current_user)):
     # TODO 4 (deck s2-w8-d4, reel wristband: "signing out cuts it off"; note door-in-fastapi):
     #   accounts.end_session(db, request.cookies.get("session")) so the old wristband stops working, then
     #   answer an empty 204: r = Response(status_code=204); r.delete_cookie("session"); return r
-    raise NotImplementedError("TODO 4 in server/server.py: logout should end the session and answer 204")
+    db = accounts.open_db()
+    try:
+        accounts.end_session(db, request.cookies.get("session"))
+    finally:
+        db.close()
+    r = Response(status_code=204)
+    r.delete_cookie("session")
+    return r
 
 
 @app.get("/api/me")
