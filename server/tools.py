@@ -138,4 +138,16 @@ def chat_with_tools(message, user_id):
     #   - otherwise, for each call in msg["tool_calls"]: run_tool(call, user_id), append the tool message, and add
     #     {"name": call["function"]["name"], "ok": ok} to tools_called.
     #   After MAX_TURNS, return a reply that says FRIDAY stopped after 10 turns, with tools_called.
-    raise NotImplementedError("TODO 8 in server/tools.py: chat_with_tools should run the tool loop")
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": message}]
+    tools_called = []
+    for _ in range(MAX_TURNS):
+        reply = call_model(messages)
+        msg = reply["choices"][0]["message"]
+        messages.append(msg)
+        if not msg.get("tool_calls"):
+            return msg["content"], tools_called
+        for call in msg["tool_calls"]:
+            tool_message, ok = run_tool(call, user_id)
+            messages.append(tool_message)
+            tools_called.append({"name": call["function"]["name"], "ok": ok})
+    return f"FRIDAY stopped after {MAX_TURNS} turns.", tools_called
