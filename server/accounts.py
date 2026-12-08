@@ -78,4 +78,8 @@ def finish_task(db, user_id, task_id):
     #       UPDATE tasks SET done = 1 WHERE id = ? AND user_id = ?
     #   Run it inside `with db:`. cur.rowcount is 0 when no row matched: return None then.
     #   Otherwise return {"id": task_id, "done": True}.
-    raise NotImplementedError("TODO 5 in server/accounts.py: finish_task should mark only the signed-in person's task done")
+    with db:
+        cur = db.execute("UPDATE tasks SET done = 1 WHERE id = ? AND user_id = ?", (task_id, user_id))
+    if cur.rowcount == 0:
+        return None
+    return {"id": task_id, "done": True}
