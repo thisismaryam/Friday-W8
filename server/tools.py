@@ -81,6 +81,8 @@ def call_model(messages):
     body = {"model": os.environ.get("FRIDAY_MODEL", ""), "messages": messages}
     # TODO 7 (deck s2-w8-d1, note openai-request): the model can only ask for tools it was shown. Send the cards with
     #   every request: put TOOLS in body["tools"], and "auto" in body["tool_choice"] (the model decides).
+    body["tools"] = TOOLS
+    body["tool_choice"] = "auto"
     return post_json(base + "/chat/completions", body, os.environ.get("MODEL_API_KEY", ""))
 
 
