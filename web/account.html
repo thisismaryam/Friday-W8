@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FRIDAY: sign in</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="account.js" defer></script>
+</head>
+<body>
+  <!-- Course code: a plain sign-in screen and task list for FRIDAY online. Restyle it with your own style.css, and
+       read account.js with find, listen, change (deck s2-w5-d3). It talks only to this same address: /api/... -->
+  <h1>FRIDAY</h1>
+  <p><a href="index.html">Back to the chat</a></p>
+
+  <section id="signed-out">
+    <h2>Sign in</h2>
+    <form id="login">
+      <label for="login-name">Name</label>
+      <input id="login-name" autocomplete="username" required>
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" autocomplete="current-password" required>
+      <button>Sign in</button>
+    </form>
+
+    <h2>New here? Sign up</h2>
+    <form id="signup">
+      <label for="signup-name">Name (3 to 30 characters)</label>
+      <input id="signup-name" autocomplete="username" minlength="3" maxlength="30" required>
+      <label for="signup-password">Password (at least 15 characters)</label>
+      <input id="signup-password" type="password" autocomplete="new-password" minlength="15" required>
+      <label for="signup-invite">Invite code</label>
+      <input id="signup-invite" required>
+      <button>Sign up</button>
+    </form>
+  </section>
+
+  <section id="signed-in" hidden>
+    <p id="hello"></p>
+    <h2>Your tasks</h2>
+    <ul id="tasks"></ul>
+    <form id="new-task">
+      <label for="task-title">New task</label>
+      <input id="task-title" maxlength="100" required>
+      <button>Add</button>
+    </form>
+    <button id="logout" type="button">Sign out</button>
+  </section>
+
+  <p id="status" aria-live="polite"></p>
+</body>
+</html>
