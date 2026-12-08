@@ -124,7 +124,31 @@ def run_tool(call, user_id):
     #   - Run it: out = TOOL_FUNCTIONS[name](user_id, args). A tool that raises: an error result with the error text.
     #   - out is a dict: content = json.dumps(out), and it worked when out.get("ok") is not False.
     #   Errors are answers too: the content says "error: ..." so the model can retry, switch, or tell the person.
-    raise NotImplementedError("TODO 9 in server/tools.py: run_tool should answer every call with a role tool message")
+    tool_id = call.get("id")
+    function = call.get("function")
+
+    def error_result(reason):
+        return {"role": "tool", "tool_call_id": tool_id, "content": f"error: {reason}"}, False
+
+    if not isinstance(function, dict):
+        return error_result("missing function")
+    name = function.get("name")
+    if not isinstance(name, str) or name not in TOOL_FUNCTIONS:
+        return error_result(f"unknown tool {name!r}")
+    try:
+        args = json.loads(function.get("arguments", ""))
+    except (TypeError, ValueError) as exc:
+        return error_result(str(exc) or "arguments are not valid JSON")
+    if not isinstance(args, dict):
+        return error_result("arguments must be a JSON object")
+    try:
+        out = TOOL_FUNCTIONS[name](user_id, args)
+    except Exception as exc:
+        return error_result(str(exc) or type(exc).__name__)
+
+    content = json.dumps(out)
+    message = {"role": "tool", "tool_call_id": tool_id, "content": content}
+    return message, out.get("ok") is not False
 
 
 def chat_with_tools(message, user_id):
