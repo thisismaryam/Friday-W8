@@ -140,7 +140,17 @@ def current_user(request: Request):
     #   No cookie, or accounts.session_user(db, token) is None (unknown or expired)? Then
     #   raise HTTPException(status_code=401, detail="sign in first"). Otherwise return the row it found.
     #   Open the connection here and close it here: the route may run on another thread.
-    raise NotImplementedError("TODO 3 in server/server.py: current_user should read the session cookie and answer 401 without one")
+    token = request.cookies.get("session")
+    if not token:
+        raise HTTPException(status_code=401, detail="sign in first")
+    db = accounts.open_db()
+    try:
+        user = accounts.session_user(db, token)
+    finally:
+        db.close()
+    if user is None:
+        raise HTTPException(status_code=401, detail="sign in first")
+    return user
 
 
 @app.post("/api/logout")
