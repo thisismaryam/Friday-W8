@@ -47,4 +47,30 @@ def get_weather(lat, lon, fetch, now, cache):
     #   4. any other status that isn't 200: ok False, and say the status.
     #   5. json.loads(body)["current"]: temperature_2m and precipitation must be numbers, or ok False about the shape.
     #   6. save (now(), answer) in cache and return {"ok": True, "temp_c": ..., "rain_mm": ...}. Never cache a failure.
-    raise NotImplementedError("TODO 10 in server/weather.py: get_weather should call fetch, check the reply and use the cache")
+    key = (round(lat, 2), round(lon, 2))
+    cached = cache.get(key)
+    if cached is not None and now() - cached[0] < CACHE_SECONDS:
+        return cached[1]
+
+    try:
+        status, headers, body = fetch(weather_url(lat, lon), timeout=5)
+    except TimeoutError:
+        return {"ok": False, "error": "try again"}
+    if status == 429:
+        return {"ok": False, "error": "weather service is busy", "retry_after": int(headers.get("Retry-After", "60"))}
+    if status != 200:
+        return {"ok": False, "error": f"weather service answered with status {status}"}
+
+    try:
+        current = json.loads(body)["current"]
+        temperature = current["temperature_2m"]
+        precipitation = current["precipitation"]
+    except (KeyError, TypeError, ValueError):
+        return {"ok": False, "error": "weather reply has an unexpected shape"}
+    if (isinstance(temperature, bool) or not isinstance(temperature, (int, float))
+            or isinstance(precipitation, bool) or not isinstance(precipitation, (int, float))):
+        return {"ok": False, "error": "weather reply has an unexpected shape"}
+
+    answer = {"ok": True, "temp_c": temperature, "rain_mm": precipitation}
+    cache[key] = (now(), answer)
+    return answer
